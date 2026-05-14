@@ -8,6 +8,9 @@ class MyScene(Scene):
         self.wait(2)
 
 # to render: manim -pql start.py MyScene
+# -p = preview after render
+# -q = quality (l = low, m = medium, h = high) low good for testing
+
 
 if __name__ == "__main__":    
     scene = MyScene()
