@@ -19,6 +19,10 @@ class myShapes(Scene):
         line = Line(LEFT * 2, RIGHT * 2)
         arrow = Arrow(LEFT, RIGHT)
         dot = Dot(ORIGIN)
+
+        # styling shapes
+
+
         self.add(c)
         self.wait()
         self.add(sq)
