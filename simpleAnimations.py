@@ -52,17 +52,25 @@ class animationDemo(Scene):
         self.wait(1)
         self.clear()
 
-
         self.add(c)
         self.add(a)
         self.play( # SELF.PLAY, MULTIPLE CALLS
             c.animate.move_to([2, 0, 0]),
             a.animate.move_to([-5, 5, 0]), # YOU NEED COMMAS
             ReplacementTransform(a, c), # dont need self.play as its already there, but everything inside has to be an animation
-            run_time = 5 # tells manim how long the animation should last
-        ) # ANIMATE AND MORE ON SELF.PLAY
+            run_time = 5   # tells manim how long the animation should last
+        ) 
+        p1 = Circle(radius=4)
+        p2 = Square(4)
+        
+        self.wait(1)
+        p2.move_to([3, 3, 0])
+        self.play(Indicate(p2))
 
-
+        self.add(p1)
+        self.play(GrowFromCenter(p1.set_stroke(color=PURPLE)))
+        
+        
 '''
 Create(obj) - draws the stroke of the shape progessively 
 Write(obj) - traces letters one by one. Best for Text and MathTex
