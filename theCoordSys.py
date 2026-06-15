@@ -17,6 +17,12 @@ class CoordScenes(Scene):
         # DIAGONALS
         # UL = [-1, 1, 0] # OR JUST UP + LEFT
         # UR, DL, DR
+        ax = Axes(
+            x_range = [-5, 5, 1],
+            y_range = [-5, 5, 1],
+            x_length = 10,
+            y_length = 10,
+        )
 
         plane = NumberPlane() # in manim you 'hire' the shape
         self.add(plane) # then add it
