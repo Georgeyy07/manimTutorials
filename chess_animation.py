@@ -24,6 +24,7 @@ class shufflingCards(Scene):
     def construct(self):
         # question = Text("Whats The Biggest Number You Can Think Of?", color=WHITE, font_size=40)
         # comeback = Text("I can write a bigger one in two seconds.", color=WHITE, font_size=40)
+        # ^ idk if im gonna write the first question
         
         # question.set_stroke(color=BLACK, width=1)
         # comeback.set_stroke(color=BLACK, width=1)
@@ -138,7 +139,7 @@ class Factorial(Scene):
         n52.move_to(ORIGIN)
         self.play(FadeIn(n52), run_time=0.7)
 
-        sub52 = Text("choices for the 1st card", font_size=26, color="#888888")
+        sub52 = Tex("choices for the 1st card", font_size=36, color="#a8a5a5")
         sub52.set_stroke(BLACK, width=1, background=True)
         sub52.next_to(n52, DOWN, buff=0.35)
         self.play(FadeIn(sub52, shift=UP*0.1), run_time=0.5)
@@ -165,7 +166,7 @@ class Factorial(Scene):
             run_time=0.75,
         )
 
-        sub51 = Text("choices for the 2nd card", font_size=26, color="#888888")
+        sub51 = Tex("choices for the 2nd card", font_size=36, color="#a8a5a5")
         sub51.set_stroke(BLACK, width=1, background=True)
         sub51.next_to(n51, DOWN, buff=0.35)
         self.play(FadeIn(sub51, shift=UP*0.1), run_time=0.5)
@@ -199,7 +200,7 @@ class Factorial(Scene):
             run_time=0.8,
         )
 
-        sub50 = Text("choices for the 3rd card", font_size=24, color="#888888")
+        sub50 = Tex("choices for the 3rd card", font_size=34, color="#a8a5a5")
         sub50.set_stroke(BLACK, width=1, background=True)
         sub50.next_to(n50, DOWN, buff=0.3)
         self.play(FadeIn(sub50, shift=UP*0.1), run_time=0.5)
@@ -270,10 +271,10 @@ class Factorial(Scene):
             dots.animate.set_opacity(1),
             run_time=0.85,
         )
-        self.wait(0.3)
+        self.wait(2.3)
 
         # ── STEP 6: = 52! fades up from below ────────────────────────────
-        eq_text  = Text("=", font_size=46, color="#555555")
+        eq_text  = Text("=", font_size=46)
         fact_lbl = Text("52!", font_size=62, color="#FFD700", weight=BOLD)
         fact_lbl.set_stroke(BLACK, width=2, background=True)
 
@@ -285,7 +286,7 @@ class Factorial(Scene):
             rate_func=rate_functions.ease_out_cubic,
             run_time=0.6,
         )
-        self.wait(0.8)
+        self.wait(2.8)
 
         # ── STEP 7: everything dissolves, 52! drifts to center and grows ──
         all_except_fact = VGroup(*all_mobs, dots, eq_text)
@@ -300,11 +301,11 @@ class Factorial(Scene):
         # ── STEP 8: 52! drifts to top, number rows fade in one by one ────
         self.play(
             fact_lbl.animate(rate_func=rate_functions.ease_in_out_cubic)
-                    .scale(0.42).to_edge(UP, buff=0.5),
+                    .scale(0.42).to_edge(UP, buff=1),
             run_time=0.6,
         )
 
-        eq2 = Text("=", font_size=30, color="#555555")
+        eq2 = Tex(r"\textbf{=}", font_size=40)
         eq2.set_stroke(BLACK, width=1, background=True)
 
         row_strs = [
@@ -313,9 +314,9 @@ class Factorial(Scene):
             "403,766,975,289,505,",
             "440,883,277,824,000,",
             "000,000,000,000",
-        ]
+        ] # eighty unvigintillion (uhn-vij-in-til-yun)
         number_rows = VGroup(*[
-            Text(r, font_size=29, color=WHITE, font="Courier New")
+            Tex(r, font_size=56, color=WHITE)
             for r in row_strs
         ])
         number_rows.set_stroke(BLACK, width=1, background=True)
@@ -336,38 +337,26 @@ class Factorial(Scene):
         self.wait(0.7)
 
         # ── STEP 9: "67 digits" fades in at bottom ────────────────────────
-        digit_note = Text("67 digits.", font_size=24, color="#FFD700", weight=BOLD)
+        digit_note = Tex(r"\textbf{68 digits.}", font_size=40, color="#FFD700")
         digit_note.set_stroke(BLACK, width=1, background=True)
-        digit_note.to_edge(DOWN, buff=0.5)
+        digit_note.to_edge(DOWN, buff=1.5)
         self.play(FadeIn(digit_note, shift=UP*0.1), run_time=0.5)
-        self.wait(1.0)
-
-        # ── STEP 10: possibilities line fades in below the number ─────────
-        poss_line = Text(
-            "80,658,175,170,943,878,571,660,636,856,403,766,975,\n"
-            "289,505,440,883,277,824,000,000,000,000\n"
-            "possible ways to shuffle a deck of cards.",
-            font_size=20, color="#AAAAAA", line_spacing=1.4,
-        )
-        poss_line.set_stroke(BLACK, width=1, background=True)
-        poss_line.next_to(number_rows, DOWN, buff=0.35)
-
-        self.play(FadeIn(poss_line, shift=UP*0.1), run_time=0.7)
-        self.wait(2.0)
+        self.wait(4.0)
 
         # ── STEP 11: fade everything out, chess line fades in ─────────────
         self.play(
-            FadeOut(VGroup(fact_lbl, eq2, number_rows, digit_note, poss_line)),
+            FadeOut(VGroup(fact_lbl, eq2, number_rows, digit_note)),
             run_time=0.8,
         )
 
-        chess_line = Text(
-            "But not more than the possibilities of chess.",
-            font_size=38, color=WHITE, weight=BOLD,
+        chess_line = Tex(
+            # say "but compared to the possibilities of chess, it is, ..."
+            "nothing",
+            font_size=68, color=WHITE
         )
         chess_line.set_stroke(BLACK, width=2, background=True)
         chess_line.move_to(ORIGIN)
 
         self.play(FadeIn(chess_line, shift=UP*0.15), run_time=0.9)
-        self.wait(2.5)
+        self.wait(3.5)
         self.play(FadeOut(chess_line), run_time=0.6)
