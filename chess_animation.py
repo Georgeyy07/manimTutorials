@@ -286,7 +286,7 @@ class Factorial(Scene):
             rate_func=rate_functions.ease_out_cubic,
             run_time=0.6,
         )
-        self.wait(2.8)
+        self.wait(0.8)
 
         # ── STEP 7: everything dissolves, 52! drifts to center and grows ──
         all_except_fact = VGroup(*all_mobs, dots, eq_text)
@@ -341,7 +341,7 @@ class Factorial(Scene):
         digit_note.set_stroke(BLACK, width=1, background=True)
         digit_note.to_edge(DOWN, buff=1.5)
         self.play(FadeIn(digit_note, shift=UP*0.1), run_time=0.5)
-        self.wait(4.0)
+        self.wait(6.0)
 
         # ── STEP 11: fade everything out, chess line fades in ─────────────
         self.play(
@@ -350,8 +350,8 @@ class Factorial(Scene):
         )
 
         chess_line = Tex(
-            # say "but compared to the possibilities of chess, it is, ..."
-            "nothing",
+            # say "but compared to the possibilities of chess games, it is, ..."
+            "nothing", # "let me explain" < right after
             font_size=68, color=WHITE
         )
         chess_line.set_stroke(BLACK, width=2, background=True)
@@ -360,3 +360,92 @@ class Factorial(Scene):
         self.play(FadeIn(chess_line, shift=UP*0.15), run_time=0.9)
         self.wait(3.5)
         self.play(FadeOut(chess_line), run_time=0.6)
+
+
+
+class Chess(MovingCameraScene):
+    def construct(self):
+        axes = Axes(
+            x_range=[0, 10, 1],
+            y_range=[0, 1000, 120],
+            axis_config={"include_tip": True},
+            tips=False
+        ).add_coordinates()
+
+        labels = axes.get_axis_labels(x_label="Moves", y_label="Possibilities")
+
+        def chessFunc(x):
+            return x**3 if x <= 3 else (x-3)**4 + 27*(x-3) + 27
+
+        graph = axes.plot(chessFunc, x_range=[0, 40], color=BLUE, stroke_width=6)
+        slow_graph = axes.plot(chessFunc, x_range=[0, 3], color=BLUE, stroke_width=6)
+        fast_graph = axes.plot(chessFunc, x_range=[3, 30], color=BLUE, stroke_width=6)
+
+        dot = Dot(color=YELLOW)
+        dot.move_to(graph.get_start())
+
+        self.play(Create(axes), Write(labels), Write(graph), Create(dot))
+
+        # auto_zoom in at the start to focus on the dot, margin for how zoomed out it is
+        self.wait(2.5)
+        self.play(self.camera.auto_zoom(dot, margin=10, animate=True))
+
+        # cairo regenerates every frame automatically — just add updater and move
+        self.camera.frame.add_updater(lambda m: m.move_to(dot.get_center()))
+
+        self.play(MoveAlongPath(dot, slow_graph), run_time=3.5, rate_func=linear)
+        self.play(MoveAlongPath(dot, fast_graph), run_time=4, rate_func=rate_functions.ease_in_quad)
+
+        # "once moves create freedom for other pieces, possibilities can grow at quite the speed"
+
+        self.camera.frame.clear_updaters()
+        self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=0.1)
+        self.play(
+            self.camera.frame.animate.move_to(ORIGIN).set_width(config.frame_width),
+            run_time=0.1
+        )
+        self.wait(2)
+
+        # IMAGE OF CLAUDE SHANNON - on the right 
+        shannon = ImageMobject("shannon.png")
+        self.play(FadeIn(shannon.move_to([5, 0, 0])))
+        self.wait(4)
+
+        # brief pause as it grows, then fade in Shannons number
+        # Split into two parts: the base "10^", and the exponent "{120}"
+        factNum = MathTex("10^{", "120", "}")
+        factNum.scale(1.5)
+        # Manim treats each part as an item in an array:
+        
+        factNum[1].set_color(BLUE) 
+        factNum.move_to(ORIGIN) 
+        self.play(Write(factNum))
+        self.play(factNum.animate.move_to([-2,0,0]), run_time=1.5)
+        #self.play(FadeOut(factNum), run_time=0.1)
+        comparison = MathTex(
+            "10^{", "120", "}", # 0 = 10^, 1 = 120
+            ">",
+            "10^{", "80", "}"
+        )
+        comparison.scale(1.5)
+        comparison.set_weight(BOLD)
+        comparison.move_to([-1, 0, 0])
+        comparison[1].set_color(BLUE)
+
+        self.play(
+            ReplacementTransform(factNum, comparison[:3]),  # Transforms old number into the first 3 pieces
+            Write(comparison[3:]),                          # Writes the "> 10^80" parts dynamically in the same frame
+            run_time=5
+        )
+        self.wait(3)
+
+        # indicate flash that lhs > rhs
+        self.play(Indicate(comparison[1], color=BLUE, scale_factor=1.3, run_time=1))
+        self.play(Indicate(comparison[5], color=RED, scale_factor=0.7, run_time=1))
+
+        # fun fact
+        shannonFact = Text("* Claude AI is named after Claude  Shannon *", color="#D16908", font_size=20, weight=BOLD)
+        shannonFact.move_to(UP*1.5)
+        self.play(FadeIn(shannonFact))
+
+        self.wait(2)
