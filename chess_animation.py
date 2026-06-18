@@ -336,7 +336,7 @@ class Factorial(Scene):
 
         self.wait(0.7)
 
-        # ── STEP 9: "67 digits" fades in at bottom ────────────────────────
+        # ── STEP 9: "68 digits" fades in at bottom ────────────────────────
         digit_note = Tex(r"\textbf{68 digits.}", font_size=40, color="#FFD700")
         digit_note.set_stroke(BLACK, width=1, background=True)
         digit_note.to_edge(DOWN, buff=1.5)
@@ -420,7 +420,7 @@ class Chess(MovingCameraScene):
         factNum[1].set_color(BLUE) 
         factNum.move_to(ORIGIN) 
         self.play(Write(factNum))
-        self.play(factNum.animate.move_to([-2,0,0]), run_time=1.5)
+        self.play(factNum.animate.move_to([-2,0,0]), run_time=3.5)
         #self.play(FadeOut(factNum), run_time=0.1)
         comparison = MathTex(
             "10^{", "120", "}", # 0 = 10^, 1 = 120
@@ -439,13 +439,83 @@ class Chess(MovingCameraScene):
         )
         self.wait(3)
 
+        ref = Tex(
+        r"For Reference: $10^{120}$ = \\",
+        r"1,000,000,000,000,000,000,000,000, \\",
+        r"000,000,000,000,000,000,000,000, \\",
+        r"000,000,000,000,000,000,000,000, \\",
+        r"000,000,000,000,000,000,000,000, \\",
+        r"000,000,000,000,000,000,000,000",
+        font_size=28
+        )
+
+        box = SurroundingRectangle(ref, color=WHITE, buff=0.2, stroke_width=1.5)
+
+        VGroup(ref, box).to_corner(DL, buff=0.3)
+
+        self.play(Write(ref), Create(box))
+
         # indicate flash that lhs > rhs
         self.play(Indicate(comparison[1], color=BLUE, scale_factor=1.3, run_time=1))
         self.play(Indicate(comparison[5], color=RED, scale_factor=0.7, run_time=1))
 
         # fun fact
-        shannonFact = Text("* Claude AI is named after Claude  Shannon *", color="#D16908", font_size=20, weight=BOLD)
+        shannonFact = Text("* Fun Fact: Claude AI is named after  Claude  Shannon *", color="#D16908", font_size=16, weight=BOLD)
         shannonFact.move_to(UP*1.5)
-        self.play(FadeIn(shannonFact))
+        self.play(Indicate(shannonFact))
 
+        '''
+        so if even every atom in the universe was itself a universe,
+        you still dont have enough atoms to reperesent every chess game.
+        '''
+
+        self.wait(5)
+        self.play(*[FadeOut(mob) for mob in self.mobjects])
+        n = Tex("nothing", font_size=68)
+        self.play(FadeIn(n))
+        self.wait(5)
+        self.play(FadeOut(n))
+
+        # but again, still 'nothing' compared to Grahams number
+
+class Graham(ThreeDScene):
+    def construct(self):
+        self.set_camera_orientation(phi=0*DEGREES, theta=-90*DEGREES)
+        '''
+        phi and theta camera angle for manim
+        phi represents vertical angle, tilts cam up or down
+        theta represents horizontal, tilts cam left or right 
+        '''
+
+        digits = VGroup() # to hold all digits together so you can animate them all at once
+        num_rings = 6
+        intro = Text("Grahams Number")
+        for ring in range(1, num_rings + 1):
+            radius = ring * 0.6          # each ring is 0.6 further out
+            circumference = 2 * PI * radius
+            num_digits = int(circumference / 0.25)   # space dots evenly around ring
+
+            for j in range(num_digits):
+                angle = j * 2 * PI / num_digits
+                x = radius * np.cos(angle) # [cos, sin] identity angle
+                y = radius * np.sin(angle)
+
+                n = Tex(
+                str(np.random.randint(0, 9)),
+                font_size=27,
+                color=WHITE,
+                )
+                n.set_opacity(1)
+                n.move_to([x, y, 0])
+                digits.add(n)
+
+
+        self.play(GrowFromCenter(digits, lag_ratio=0.002), run_time=6)
+        self.begin_ambient_camera_rotation(rate=0.05)
         self.wait(2)
+        self.stop_ambient_camera_rotation(about="theta") # stop camera turning 
+        self.move_camera(phi=0*DEGREES, theta=-90*DEGREES, run_time=1) # puts camera quickly back to proper angle
+        self.play(ReplacementTransform(digits, intro))
+        self.wait(3)
+
+        # transition fucking master
